@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Математика">
+<meta name="robots" content="noindex, nofollow">
+<title>Репетитор по математике</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тихий, тёплый, вдумчивый — как разговор с наставником в библиотеке
+   IDEA: лист слоновой кости — слева живой голос, справа доска, где мысль становится схемой
+   PICTURE: глиняная сфера голоса с тонкими кольцами, которые расходятся от громкости
+   COLOUR+TYPE: #faf9f5 / #141413, акцент глина #d97757, синий #6a9bcc, олива #788c5d; Lora (заголовки, текст доски) + Inter (интерфейс)
+   LAYOUT: шапка-строка, две колонки ≥ 1000px (голос 400px | доска), ниже — стопкой */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf9f5,#141413);--paper:light-dark(#ffffff,#1c1c1a);--ink:light-dark(#141413,#faf9f5);
+--mute:light-dark(#6f6d66,#b0aea5);--line:light-dark(#e8e6dc,#2e2d29);--soft:light-dark(#f0eee6,#24231f);
+--clay:#d97757;--clay-ink:light-dark(#b95d3f,#e89a7f);--blue:#6a9bcc;--olive:#788c5d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+.serif{font-family:Lora,Georgia,serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px max(4vw,18px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:28px;height:28px;flex:none}
+.brand b{font:500 19px/1 Lora,Georgia,serif;letter-spacing:-.01em}
+.brand span{color:var(--mute);font-size:13px;margin-left:2px}
+.who{display:flex;gap:14px;align-items:center;font-size:13px;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--soft)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mute)}
+.pill.on .dot{background:var(--olive);box-shadow:0 0 0 4px color-mix(in oklab,var(--olive) 25%,transparent)}
+.pill{white-space:nowrap}
+@media(max-width:600px){.brand span{display:none}.top{padding:14px 16px}}
+.link{background:none;border:0;color:var(--ink);cursor:pointer;font-size:13px;min-height:36px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.wrap{display:grid;grid-template-columns:400px minmax(0,1fr);gap:clamp(20px,3vw,40px);padding:clamp(20px,3vw,40px) max(4vw,18px) 40px;max-width:1440px;margin:0 auto}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="none" stroke="var(--line)"/><circle cx="14" cy="14" r="8.5" fill="none" stroke="var(--clay)" stroke-opacity=".45"/><circle cx="14" cy="14" r="4.5" fill="var(--clay)"/></svg>
+    <div><b>Репетитор</b> <span>математика · 7 класс</span></div>
+  </div>
+  <div class="who"><span class="pill" id="pill"><i class="dot"></i><span id="conn">не подключено</span></span><button class="link" id="logout" hidden>Выйти</button></div>
+</header>
+
+<style>
+.gate{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:5;padding:20px}
+.gate[hidden]{display:none}
+.gate form{width:min(400px,100%);display:flex;flex-direction:column;gap:14px}
+.gate .mark{width:44px;height:44px;margin-bottom:6px}
+.gate h2{margin:0;font:500 clamp(30px,4vw,40px)/1.1 Lora,Georgia,serif;letter-spacing:-.02em}
+.gate p{margin:0 0 8px;color:var(--mute)}
+.field{min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--paper);font-size:16px}
+.field:focus{border-color:var(--clay);outline:none}
+.err{color:var(--clay-ink);font-size:14px;min-height:20px}
+.tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}.tab{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;font:inherit;font-weight:500;color:var(--mute);cursor:pointer}.tab.on{background:var(--clay);color:#fff}.hint{font-size:13px;line-height:1.45}.field[hidden],.hint[hidden]{display:none}
+.lock{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:12.5px;margin-top:6px}
+</style>
+<div class="gate" id="gate">
+  <form id="login">
+    <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="none" stroke="var(--line)"/><circle cx="14" cy="14" r="8.5" fill="none" stroke="var(--clay)" stroke-opacity=".45"/><circle cx="14" cy="14" r="4.5" fill="var(--clay)"/></svg>
+    <h2 id="gtitle">Привет!</h2>
+    <p id="gsub">Твой репетитор по математике. Войди, чтобы продолжить.</p>
+    <div class="tabs" role="tablist"><button type="button" class="tab on" id="tabIn" role="tab" aria-selected="true">Вход</button><button type="button" class="tab" id="tabReg" role="tab" aria-selected="false">Регистрация</button></div>
+    <input class="field" id="kname" autocomplete="given-name" placeholder="Твоё имя" required maxlength="40">
+    <input class="field" id="pemail" type="email" autocomplete="email" placeholder="Email мамы или папы" required>
+    <input class="field" id="pass" type="password" autocomplete="current-password" placeholder="Пароль" required minlength="8">
+    <input class="field" id="icode" autocomplete="off" placeholder="Код приглашения" hidden>
+    <p class="hint" id="rhint" hidden>Имя и email родителя нужны для входа: по ним ты будешь входить с любого устройства. Пароль — от 8 символов, запомни его. Код приглашения даёт тот, кто тебя позвал.</p>
+    <button class="btn main" type="submit" id="gbtn">Войти</button>
+    <div class="err" id="lerr" role="alert"></div>
+    <div class="lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Твой прогресс видишь только ты и родители. Голос — Freedom Speech</div>
+  </form>
+</div>
+
+<main class="wrap">
+
+<style>
+.voice{display:flex;flex-direction:column;gap:20px}
+.hello{margin:0;font:500 clamp(30px,3.4vw,44px)/1.08 Lora,Georgia,serif;letter-spacing:-.02em;text-wrap:balance}
+.hello em{font-style:italic;color:var(--clay-ink)}
+.sub{margin:-8px 0 0;color:var(--mute);font-size:15px}
+.stage{position:relative;height:250px;display:grid;place-items:center;border-radius:20px;background:radial-gradient(120% 90% at 50% 40%,color-mix(in oklab,var(--clay) 9%,var(--paper)),var(--paper));border:1px solid var(--line);overflow:hidden}
+.ring{position:absolute;border-radius:50%;border:1px solid color-mix(in oklab,var(--clay) 35%,transparent);transform:scale(calc(1 + (var(--s,1) - 1) * var(--k)));transition:transform .12s ease-out,opacity .3s}
+.r1{width:150px;height:150px;--k:.8}.r2{width:200px;height:200px;--k:1.4;opacity:.7}.r3{width:250px;height:250px;--k:2;opacity:.4}
+.orb{width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#f3c3ad 0,var(--clay) 46%,#a9502f 100%);box-shadow:0 22px 50px -18px rgba(169,80,47,.7),inset 0 -8px 18px rgba(0,0,0,.12);transform:scale(var(--s,1));transition:transform .08s linear,filter .4s}
+.orb.user{background:radial-gradient(circle at 34% 30%,#cfe0f0 0,var(--blue) 50%,#3f6f9f 100%);box-shadow:0 22px 50px -18px rgba(63,111,159,.7),inset 0 -8px 18px rgba(0,0,0,.12)}
+.orb.off{filter:saturate(.25) brightness(1.05);opacity:.75}
+.stage.off .ring{opacity:.25}
+.state{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:13px;color:var(--mute)}
+.ctrls{display:flex;gap:10px}
+.btn{min-height:50px;padding:0 20px;border-radius:10px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-weight:500;transition:background .2s,border-color .2s}
+.btn:hover{border-color:color-mix(in oklab,var(--ink) 30%,var(--line))}
+.btn.main{flex:1;background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.main:hover{background:color-mix(in oklab,var(--ink) 85%,var(--clay))}
+.btn.main.stop{background:var(--clay);border-color:var(--clay);color:#fff}
+.btn[aria-pressed=true]{background:var(--soft);color:var(--clay-ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.label{font-size:12px;color:var(--mute);margin:4px 0 -10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13.5px;transition:all .2s}
+.chip:hover{border-color:var(--clay);color:var(--clay-ink);background:color-mix(in oklab,var(--clay) 6%,transparent)}
+.log{min-height:120px;max-height:34vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px}
+.msg{font-size:14.5px;max-width:94%;line-height:1.5}
+.msg.agent{font-family:Lora,Georgia,serif;font-size:15.5px;align-self:flex-start;padding-left:12px;border-left:2px solid var(--clay)}
+.msg.user{align-self:flex-end;background:var(--soft);padding:8px 12px;border-radius:12px 12px 4px 12px}
+.msg.sys{color:var(--mute);font-size:12px;align-self:center}
+.ask{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:4px 4px 4px 14px}
+.ask:focus-within{border-color:var(--clay)}
+.ask input{flex:1;min-height:42px;border:0;background:transparent;font-size:16px;outline:none}
+.send{width:40px;height:40px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;display:grid;place-items:center}
+.clip{width:40px;height:40px;border-radius:8px;border:0;background:transparent;color:var(--mute);cursor:pointer;display:grid;place-items:center;flex:none;margin-left:-8px}
+.clip:hover{color:var(--clay-ink);background:var(--soft)}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:-10px}
+.tray[hidden]{display:none}
+.att{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:38px;padding:4px 6px 4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-size:13px}
+.att .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.att .st{color:var(--mute);font-size:12px;white-space:nowrap}
+.att.ready{border-color:color-mix(in oklab,var(--olive) 55%,var(--line))}.att.ready .st{color:var(--olive)}
+.att.sent{opacity:.6}
+.att.err{border-color:var(--clay)}.att.err .st{color:var(--clay-ink)}
+.att .x{width:28px;height:28px;border:0;background:transparent;color:var(--mute);cursor:pointer;border-radius:6px;font-size:16px;line-height:1}
+.att .x:hover{background:var(--soft);color:var(--ink)}
+.spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--clay);animation:sp 0.8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.drop{position:fixed;inset:0;z-index:4;display:grid;place-items:center;background:color-mix(in oklab,var(--bg) 82%,transparent);backdrop-filter:blur(2px)}
+.drop[hidden]{display:none}
+.drop div{padding:36px 48px;border:2px dashed var(--clay);border-radius:20px;background:var(--paper);font:500 22px/1.3 Lora,Georgia,serif;text-align:center}
+.drop small{display:block;margin-top:8px;font:13px Inter,system-ui,sans-serif;color:var(--mute)}
+.files{font-size:13px;color:var(--mute)}
+.files summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.files ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.files li{display:flex;gap:8px;align-items:center;justify-content:space-between;color:var(--ink)}
+.files li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.photo-row{display:flex}.btn.photo{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;font-size:16px}
+.prog-st{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute);flex:none}.prog-st.learning{color:var(--blue)}.prog-st.mastered{color:var(--olive)}.prog-st.gap{color:var(--clay-ink)}
+.plot{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:8px;margin-top:6px}.plot svg{width:100%;height:auto;display:block;touch-action:manipulation}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:13px Inter,system-ui,sans-serif;padding:6px 6px 2px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.files li button{border:0;background:transparent;color:var(--mute);cursor:pointer;min-height:30px;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){.stage{height:200px}.r3{display:none}.log{min-height:40px}}
+</style>
+<section class="voice" aria-label="Голос">
+  <h1 class="hello" id="hello">Привет, <em id="kidname"></em></h1>
+  <p class="sub">Говори голосом или пиши. Формулы и графики появятся на доске.</p>
+  <div class="stage off" id="stage">
+    <div class="ring r3"></div><div class="ring r2"></div><div class="ring r1"></div>
+    <div class="orb off" id="orb"></div>
+    <div class="state" id="state">Нажми «Начать занятие»</div>
+  </div>
+  <div class="ctrls">
+    <button class="btn main" id="start">Начать занятие</button>
+    <button class="btn" id="pause" aria-pressed="false" disabled title="Пауза">Пауза</button>
+    <button class="btn" id="mute" aria-pressed="false" disabled>Микрофон</button>
+  </div>
+  <div class="photo-row"><button type="button" class="btn photo" id="nbopen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>Тетрадь</button><button type="button" class="btn photo" id="photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg>Фото задачи</button><input type="file" id="file" hidden accept="image/*" capture="environment"></div>
+  <div class="label">Быстрый старт</div>
+  <div class="chips" id="chips"></div>
+  <div class="log" id="log" aria-live="polite"></div>
+  <form class="ask" id="ask"><input id="q" placeholder="Напиши вопрос или ответ…" autocomplete="off" enterkeyhint="send"><button class="send" type="submit" aria-label="Отправить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+  <details class="files" id="files" open><summary>Над чем работаем</summary><ul id="gaps"></ul></details>
+  <details class="files"><summary>История занятий</summary><ul id="hist2"></ul></details>
+  <details class="files"><summary>Прогресс по темам</summary><ul id="prog"></ul></details>
+</section>
+
+<style>
+.board{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,3vw,44px);display:flex;flex-direction:column;gap:20px;min-height:620px;box-shadow:0 1px 0 var(--line),0 30px 60px -40px rgba(20,20,19,.25)}
+.bhead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.stamp{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:12.5px;margin-bottom:10px}
+.stamp::before{content:"";width:18px;height:2px;background:var(--clay);border-radius:2px}
+.bhead h2{margin:0;font:500 clamp(28px,3.2vw,44px)/1.08 Lora,Georgia,serif;letter-spacing:-.02em;text-wrap:balance}
+.tools{flex:none}
+.tools .btn{min-height:38px;padding:0 14px;font-size:13px}
+.body{font:16.5px/1.7 Lora,Georgia,serif;max-width:68ch}
+.body h3{font-size:19px;font-weight:600;margin:22px 0 6px}
+.body strong{font-weight:600}
+.body ul,.body ol{padding-left:22px}.body li{margin:6px 0}
+.body li::marker{color:var(--clay)}
+.body table{border-collapse:collapse;width:100%;font:14px/1.45 Inter,system-ui,sans-serif;margin:14px 0}
+.body th{font-weight:500;color:var(--mute);text-align:left;border-bottom:1px solid var(--ink);padding:8px 10px}
+.body td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+.body code{font-family:ui-monospace,monospace;font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:5px}
+.diag{border-radius:14px;padding:20px;overflow-x:auto;background:var(--bg);border:1px solid var(--line);margin-top:6px}
+.diag svg{max-width:100%;height:auto;display:block;margin:auto}
+.empty{flex:1;display:grid;place-items:center;text-align:center;padding:30px 10px}
+.empty svg{width:min(360px,80%);height:auto;margin-bottom:22px}
+.empty b{display:block;font:500 22px/1.3 Lora,Georgia,serif;margin-bottom:8px}
+.empty p{margin:0 auto;color:var(--mute);max-width:44ch}
+.hist[hidden]{display:none}
+.hist{display:flex;gap:8px;overflow-x:auto;padding-top:16px;border-top:1px solid var(--line);margin-top:auto}
+.hist button{flex:none;max-width:240px;min-height:38px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:12.5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist button[aria-current=true]{border-color:var(--clay);color:var(--clay-ink)}
+@media(max-width:600px){.board{min-height:0}.tools .btn{padding:0 10px}}
+</style>
+<section class="board" aria-label="Доска">
+  <div class="bhead">
+    <div><div class="stamp" id="stamp">Доска</div><h2 id="btitle">Доска</h2></div>
+    <div class="tools"><button class="btn" id="copy" disabled>Копировать</button></div>
+  </div>
+  <div id="bcontent" class="empty"><div>
+    <svg viewBox="0 0 360 150" aria-hidden="true">
+      <g fill="none" stroke-width="1.5">
+        <rect x="8" y="52" width="92" height="46" rx="10" stroke="var(--line)" fill="var(--bg)"/>
+        <rect x="134" y="18" width="92" height="46" rx="10" stroke="var(--clay)" fill="color-mix(in oklab,var(--clay) 10%,var(--paper))"/>
+        <rect x="134" y="86" width="92" height="46" rx="10" stroke="var(--line)" fill="var(--bg)"/>
+        <rect x="260" y="52" width="92" height="46" rx="10" stroke="var(--line)" fill="var(--bg)"/>
+        <path d="M100 70 C118 70 116 41 134 41M100 80 C118 80 116 109 134 109M226 41 C244 41 242 70 260 70M226 109 C244 109 242 80 260 80" stroke="var(--mute)" stroke-dasharray="3 4"/>
+      </g>
+      <g fill="var(--mute)"><rect x="24" y="70" width="58" height="6" rx="3"/><rect x="276" y="70" width="58" height="6" rx="3"/><rect x="150" y="104" width="58" height="6" rx="3"/></g>
+      <rect x="150" y="36" width="58" height="6" rx="3" fill="var(--clay)"/>
+    </svg>
+    <b>Формулы, решения и графики появятся здесь</b>
+    <p>Попроси, например: «построй график y = 2x + 1» или «объясни, что такое парабола».</p>
+  </div></div>
+  <div class="hist" id="hist" hidden></div>
+</section>
+</main>
+<div class="nb" id="nb" hidden role="dialog" aria-label="Тетрадь">
+  <div class="nb-bar">
+    <div class="nb-group">
+      <button class="nb-b on" data-tool="pen" data-color="#1d3d8f" aria-label="Синяя ручка"><i style="background:#1d3d8f"></i></button>
+      <button class="nb-b" data-tool="pen" data-color="#c62828" aria-label="Красная ручка"><i style="background:#c62828"></i></button>
+      <button class="nb-b" data-tool="pen" data-color="#2e7d32" aria-label="Зелёная ручка"><i style="background:#2e7d32"></i></button>
+      <button class="nb-b" data-tool="eraser" aria-label="Ластик"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M16 4l5 5-9 9H7l-4-4z"/><path d="M8 18h13"/></svg></button>
+    </div>
+    <div class="nb-group">
+      <button class="nb-t" id="nbundo">Отменить</button>
+      <button class="nb-t" id="nbclear">Очистить</button>
+      <button class="nb-t" id="nbgrid">Оси: выкл</button>
+    </div>
+    <div class="nb-group">
+      <button class="nb-t" id="nbclose">Закрыть</button>
+      <button class="nb-t main" id="nbsend">Проверь</button>
+    </div>
+  </div>
+  <div class="nb-sheet" id="nbsheet"><div class="nb-diag" id="nbdiag">версия 3 · коснись листа</div><canvas id="nbbg"></canvas><canvas id="nbink"></canvas></div>
+</div>
+
+<style id="chalkboard">
+/* ШКОЛЬНАЯ ДОСКА: зелёная доска в деревянной раме, мел, полочка с мелками */
+:root{color-scheme:dark;
+--bg:#26382e;--paper:#2f4a3b;--ink:#f3f0e6;--mute:#b9c8b8;--line:rgba(243,240,230,.16);--soft:rgba(243,240,230,.08);
+--clay:#ffd76a;--clay-ink:#ffe08a;--blue:#9fd6ff;--olive:#b8ec9c;--wood:#8a5a32;--wood-d:#5e3b1f;--chalk:"Nunito",system-ui,sans-serif}
+body{background:
+  radial-gradient(1200px 600px at 20% 0%,rgba(255,255,255,.05),transparent 60%),
+  radial-gradient(900px 700px at 90% 100%,rgba(0,0,0,.25),transparent 60%),
+  repeating-linear-gradient(90deg,#5d3b22 0 2px,#6b4428 2px 9px,#5a3820 9px 12px);color:var(--ink)}
+.top{background:linear-gradient(#4a2e18,#3c2513);border-bottom:4px solid #2c1a0d;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.brand b{font:800 22px/1 var(--chalk);color:#fff6dc;letter-spacing:0}
+.brand span{color:#e6d3b5;font:600 14px var(--chalk)}
+.who{color:#e6d3b5}.pill{background:rgba(255,255,255,.1)}.link{color:#fff6dc}
+.wrap{gap:28px}
+.voice{background:var(--paper);border:14px solid var(--wood);border-radius:10px;padding:22px;box-shadow:inset 0 0 0 2px var(--wood-d),inset 0 0 60px rgba(0,0,0,.45),0 18px 40px -20px rgba(0,0,0,.7);
+  background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:5px 5px}
+.hello{font:800 clamp(32px,3.4vw,42px)/1.1 var(--chalk);color:var(--ink);}
+.hello em{color:var(--clay);font-style:normal}
+.sub{font:600 16px/1.4 var(--chalk);color:var(--mute)}
+.stage{background:radial-gradient(120% 90% at 50% 40%,rgba(255,215,106,.10),transparent 70%);border:2px dashed rgba(243,240,230,.25)}
+.ring{border-color:rgba(255,215,106,.35)}
+.orb{background:radial-gradient(circle at 34% 30%,#fffbe8 0,#ffe58f 45%,#e0b84a 100%);box-shadow:0 18px 40px -16px rgba(255,215,106,.55)}
+.orb.user{background:radial-gradient(circle at 34% 30%,#ffffff 0,#bfe6ff 50%,#79b7e3 100%);box-shadow:0 18px 40px -16px rgba(159,214,255,.55)}
+.state{font:600 14px var(--chalk);color:var(--mute)}
+.btn{background:transparent;border:2px solid rgba(243,240,230,.55);color:var(--ink);font:700 17px/1 var(--chalk);padding:0 14px;border-radius:14px 10px 12px 9px}
+.btn:hover{border-color:var(--ink);background:var(--soft)}
+.btn.main{background:#f3f0e6;color:#26382e;border-color:#f3f0e6}
+.btn.main:hover{background:#fff}
+.btn.main.stop{background:#ff9f9f;border-color:#ff9f9f;color:#3a1515}
+.btn[aria-pressed=true]{background:rgba(255,215,106,.18);color:var(--clay)}
+.btn.photo{font-size:18px}
+.label{font:700 13px var(--chalk);color:var(--mute)}
+.chip{border:2px dashed rgba(243,240,230,.45);color:var(--ink);font:700 15px/1 var(--chalk);border-radius:12px}
+.chip:hover{border-style:solid;border-color:var(--clay);color:var(--clay);background:rgba(255,215,106,.08)}
+.msg{font:600 16px/1.45 var(--chalk)}
+.msg.agent{font:600 17px/1.45 var(--chalk);border-left:3px solid var(--clay);color:#fffbe8}
+.msg.user{background:rgba(159,214,255,.14);color:#e8f5ff}
+.msg.sys{font:600 13px var(--chalk);color:var(--mute)}
+.ask{background:rgba(0,0,0,.18);border:2px solid rgba(243,240,230,.35)}
+.ask input{font:600 17px var(--chalk);color:var(--ink)}.ask input::placeholder{color:var(--mute)}
+.send{background:#f3f0e6;color:#26382e}
+.files{font:700 15px var(--chalk);color:var(--mute)}.files li{color:var(--ink)}
+.prog-st{font:700 12px var(--chalk);background:rgba(255,255,255,.08)}.prog-st.learning{color:var(--blue)}.prog-st.mastered{color:var(--olive)}.prog-st.gap{color:#ff9f9f}
+.board{position:relative;background:var(--paper);border:18px solid var(--wood);border-radius:8px;
+  box-shadow:inset 0 0 0 3px var(--wood-d),inset 0 0 90px rgba(0,0,0,.5),0 24px 50px -24px rgba(0,0,0,.8);
+  background-image:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.06),transparent 55%),radial-gradient(ellipse at 75% 80%,rgba(255,255,255,.04),transparent 50%),radial-gradient(rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:auto,auto,6px 6px;padding-bottom:70px}
+.board::after{content:"";position:absolute;left:-18px;right:-18px;bottom:-18px;height:30px;background:linear-gradient(#a06c3e,#6e4524);border-radius:0 0 6px 6px;box-shadow:0 6px 10px rgba(0,0,0,.35)}
+.board::before{content:"";position:absolute;bottom:4px;right:40px;width:150px;height:14px;z-index:1;
+  background:linear-gradient(90deg,#fdfbf3 0 46px,transparent 46px 56px,#ffd76a 56px 98px,transparent 98px 108px,#ff9fb5 108px 150px);border-radius:4px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.stamp{font:600 14px var(--chalk);color:var(--mute)}.stamp::before{background:var(--clay)}
+.bhead h2{font:800 clamp(30px,3vw,40px)/1.15 var(--chalk);color:#fffbe8;}
+.tools .btn{font-size:14px}
+.body{font:600 20px/1.6 var(--chalk);color:var(--ink);max-width:none}
+.body h3{font:800 22px/1.3 var(--chalk);color:var(--clay);margin:20px 0 6px}
+.body strong{color:var(--clay);font-weight:800}
+.body li::marker{color:var(--clay)}
+.body table{font:600 19px/1.4 var(--chalk);width:auto;min-width:50%}
+.body th{color:var(--clay);border-bottom:2px solid var(--ink);font-weight:700}
+.body td{border-bottom:1px dashed rgba(243,240,230,.3)}
+.body code{font-family:var(--chalk);background:rgba(255,255,255,.08);font-size:1em}
+.plot{background:transparent;border:0;padding:0}
+.legend{font:700 16px var(--chalk);color:var(--ink)}.legend i{height:4px}
+.diag{background:rgba(0,0,0,.12);border-color:var(--line)}
+.empty b{font:800 24px/1.25 var(--chalk);color:#fffbe8}.empty p{font:600 16px/1.45 var(--chalk);color:var(--mute)}
+.empty svg rect{fill:transparent!important;stroke:rgba(243,240,230,.55)!important}
+.hist button{font:700 13px var(--chalk);color:var(--ink);border:2px dashed rgba(243,240,230,.35)}
+.hist button[aria-current=true]{border-style:solid;border-color:var(--clay);color:var(--clay)}
+.hist{border-top:2px dashed rgba(243,240,230,.2)}
+.gate{background:#2f4a3b;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:5px 5px}
+.gate form{border:16px solid var(--wood);padding:34px 30px;border-radius:8px;background:transparent;box-shadow:inset 0 0 0 3px var(--wood-d),inset 0 0 60px rgba(0,0,0,.45)}
+.gate h2{font:800 40px/1.1 var(--chalk);color:#fffbe8}
+.gate p,.lock{font:600 16px/1.4 var(--chalk);color:var(--mute)}
+.field{background:rgba(0,0,0,.2);border:2px solid rgba(243,240,230,.35);color:var(--ink);font:600 17px var(--chalk)}
+.err{font:600 15px var(--chalk);color:#ff9f9f}
+@media(max-width:1000px){.voice,.board{border-width:12px}}
+.photo-row{gap:10px}
+.nb{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;background:linear-gradient(#5d3b22,#4a2e18);padding:10px;gap:10px}
+.nb[hidden]{display:none}
+.nb-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.nb-group{display:flex;gap:8px;align-items:center}
+.nb-b{width:52px;height:52px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);display:grid;place-items:center;color:#fff;cursor:pointer}
+.nb-b i{width:24px;height:24px;border-radius:50%;display:block;box-shadow:0 0 0 2px #fff}
+.nb-b.on{background:#fff6dc;border-color:#ffd76a;color:#3c2513}
+.nb-t{min-height:52px;padding:0 16px;border-radius:12px;border:2px solid rgba(255,255,255,.4);background:transparent;color:#fff6dc;font:700 17px var(--chalk);cursor:pointer}
+.nb-t.main{background:#ffd76a;border-color:#ffd76a;color:#3c2513;min-width:130px}
+.nb-t:disabled{opacity:.5}
+.nb-sheet{position:relative;flex:1;border-radius:6px;overflow:hidden;background:#fdfcf7;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.nb-sheet canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.nb,.nb *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.nb-sheet{touch-action:none;overscroll-behavior:contain}
+.nb-diag{position:absolute;right:8px;bottom:6px;z-index:2;font:600 12px Nunito,system-ui,sans-serif;color:#8a8f99;pointer-events:none}
+.board .sheetimg{max-width:100%;border-radius:8px;border:3px solid rgba(255,255,255,.25);display:block;margin:4px 0 12px}
+</style>
+<script type="module">
+{
+const SB_URL = "https://ozqyjmbwkegzajuxosan.supabase.co";
+const SB_KEY = "sb_publishable_m75M0ryrXtCpo0oLfpMXpw_XpTUunN4";
+const FN = SB_URL + "/functions/v1/tutor-session";
+const $ = id => document.getElementById(id);
+const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "math-tutor-auth" } });
+const gate = (show) => { $("gate").hidden = !show; $("logout").hidden = show; };
+{ const { data } = await sb.auth.getSession(); gate(!data.session); }
+let regMode = false;
+function setMode(r) {
+  regMode = r; $("tabIn").classList.toggle("on", !r); $("tabReg").classList.toggle("on", r);
+  $("tabIn").setAttribute("aria-selected", String(!r)); $("tabReg").setAttribute("aria-selected", String(r));
+  $("icode").hidden = !r; $("icode").required = r; $("rhint").hidden = !r; $("gbtn").textContent = r ? "Зарегистрироваться" : "Войти";
+  $("pass").autocomplete = r ? "new-password" : "current-password"; $("lerr").textContent = "";
+  $("gsub").textContent = r ? "Создай свой аккаунт — прогресс будет сохраняться." : "Твой репетитор по математике. Войди, чтобы продолжить.";
+}
+$("tabIn").addEventListener("click", () => setMode(false));
+$("tabReg").addEventListener("click", () => setMode(true));
+try { const s = localStorage.getItem("math-tutor-who"); if (s) { const w = JSON.parse(s); $("kname").value = w.name || ""; $("pemail").value = w.parent || ""; } } catch {}
+let kidName = "";
+try { kidName = localStorage.getItem("math-tutor-name") || ""; } catch {}
+const setName = (n) => { kidName = n || kidName || "друг"; $("kidname").textContent = kidName; try { localStorage.setItem("math-tutor-name", kidName); } catch {} };
+setName(kidName);
+$("login").addEventListener("submit", async e => {
+  e.preventDefault(); $("lerr").textContent = ""; $("gbtn").disabled = true;
+  const payload = { action: regMode ? "register" : "login", name: $("kname").value.trim(), parent_email: $("pemail").value.trim(), password: $("pass").value, code: $("icode").value.trim() };
+  try {
+    const r = await fetch(FN, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.session) { $("lerr").textContent = j.error || "Не получилось. Попробуй ещё раз"; return; }
+    const { error } = await sb.auth.setSession(j.session);
+    if (error) { $("lerr").textContent = "Не получилось войти"; return; }
+    try { localStorage.setItem("math-tutor-who", JSON.stringify({ name: payload.name, parent: payload.parent_email })); } catch {}
+    $("pass").value = ""; $("icode").value = ""; setName(j.name);
+    gate(false); loadProgress();
+  } catch { $("lerr").textContent = "Нет связи с сервером"; }
+  finally { $("gbtn").disabled = false; }
+});
+$("logout").addEventListener("click", async () => { if (conv) await stop(false); await sb.auth.signOut(); try { localStorage.removeItem("math-tutor-name"); } catch {} kidName = ""; gate(true); });
+
+async function authHeaders() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) { gate(true); throw new Error("Нужно войти"); }
+  return { Authorization: "Bearer " + data.session.access_token, apikey: SB_KEY, "Content-Type": "application/json" };
+}
+async function call(body) {
+  const r = await fetch(FN, { method: "POST", headers: await authHeaders(), body: JSON.stringify(body) });
+  if (r.status === 401 || r.status === 403) { await sb.auth.signOut(); gate(true); throw new Error("Нет доступа"); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.message || j.error || "Ошибка сервера");
+  return j;
+}
+
+// ---------- Голос: Freedom Speech (распознавание + синтез) и мозг репетитора ----------
+// Same interface the page used with ElevenLabs: startSession({...callbacks}) -> { sendUserMessage, sendContextualUpdate, endSession, setMicMuted, setVolume, getInputVolume, getOutputVolume }
+const VOICE_WS = SB_URL.replace(/^http/, "ws") + "/functions/v1/tutor-voice";
+const BRAIN = SB_URL + "/functions/v1/tutor-brain";
+let sharedCtx = null;
+function audioCtx() { if (!sharedCtx) sharedCtx = new (window.AudioContext || window.webkitAudioContext)(); if (sharedCtx.state === "suspended") sharedCtx.resume().catch(() => {}); return sharedCtx; }
+function primeAudio() { try { const c = audioCtx(); const b = c.createBuffer(1, 1, 22050); const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch {} }
+const LAT = { x: "икс", y: "игрек", a: "а", b: "бэ", c: "цэ", k: "ка", n: "эн", m: "эм", p: "пэ", d: "дэ" };
+function speakable(t) {
+  t = t.replace(/```[\s\S]*?```/g, " ").replace(/\[(.*?)\]\((.*?)\)/g, "$1").replace(/[*_#`|>~]/g, " ");
+  t = t.replace(/²/g, " в квадрате").replace(/³/g, " в кубе").replace(/\^2\b/g, " в квадрате").replace(/\^3\b/g, " в кубе")
+    .replace(/\s[−–-]\s/g, " минус ").replace(/(^|[\s(])[−-](?=\d|[a-z])/gi, "$1минус ").replace(/\s?\+\s?/g, " плюс ").replace(/\s?=\s?/g, " равно ")
+    .replace(/\s?[×·]\s?/g, " умножить на ").replace(/(\d)\s?\/\s?(\d)/g, "$1 делить на $2")
+    .replace(/(\d)([xyabcknmpd])(?![A-Za-z])/g, "$1 $2").replace(/(^|[^A-Za-z])([xyabcknmpd])(?=[^A-Za-z]|$)/g, (m0, pre, l) => pre + (LAT[l] || l));
+  return t.replace(/\s+/g, " ").trim();
+}
+
+class FsVoiceSession {
+  constructor(o) {
+    this.o = o; this.token = o.dynamicVariables.learner_token; this.name = o.dynamicVariables.child_name;
+    this.mode = "listening"; this.muted = false; this.closed = false; this.ctxQueue = []; this.turnAbort = null;
+    this.inVol = 0; this.noise = 0.008; this.speech = false; this.above = 0; this.below = 0; this.speechFrames = 0; this.preroll = [];
+    this.asr = null; this.asrReady = false; this.asrBuf = []; this.waitFinal = null;
+    this.tts = null; this.ttsQueue = []; this.reqSeq = 0; this.activeReqs = new Set(); this.sources = new Set(); this.playEnd = 0; this.sentBuf = "";
+  }
+  async init() {
+    const ctx = audioCtx();
+    this.ctx = ctx;
+    this.out = ctx.createGain(); this.analyser = ctx.createAnalyser(); this.analyser.fftSize = 512;
+    this.out.connect(this.analyser); this.analyser.connect(ctx.destination);
+    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    this.src = ctx.createMediaStreamSource(this.stream);
+    this.proc = ctx.createScriptProcessor(2048, 1, 1);
+    this.proc.onaudioprocess = (e) => this.onAudio(e.inputBuffer.getChannelData(0));
+    this.src.connect(this.proc); this.proc.connect(ctx.destination);
+    this.openTts();
+    this.o.onConnect && this.o.onConnect();
+    this.setMode("listening");
+  }
+  // ----- mic + VAD -----
+  onAudio(f) {
+    if (this.closed) return;
+    let sum = 0; for (let i = 0; i < f.length; i++) sum += f[i] * f[i];
+    const rms = Math.sqrt(sum / f.length); this.inVol = Math.min(1, rms * 8);
+    if (this.muted) { if (this.speech) this.endSpeech(true); return; }
+    const pcm = this.toPcm16(f);
+    const playing = this.isPlaying();
+    const start = playing ? Math.max(0.045, this.noise * 6) : Math.max(0.014, this.noise * 3);
+    if (!this.speech) {
+      this.preroll.push(pcm); if (this.preroll.length > 8) this.preroll.shift();
+      if (rms > start) { if (++this.above >= (playing ? 8 : 3)) this.beginSpeech(); }
+      else { this.above = 0; if (!playing) this.noise = this.noise * 0.97 + rms * 0.03; }
+    } else {
+      this.sendAsr(pcm); this.speechFrames++;
+      if (rms < Math.max(0.01, this.noise * 2)) { if (++this.below >= 19) this.endSpeech(false); } else this.below = 0;
+      if (this.speechFrames > 1400) this.endSpeech(false);
+    }
+  }
+  toPcm16(f) {
+    const ratio = this.ctx.sampleRate / 16000, n = Math.floor(f.length / ratio), out = new Int16Array(n);
+    for (let i = 0; i < n; i++) { const s = f[Math.floor(i * ratio)]; out[i] = Math.max(-1, Math.min(1, s)) * 32767; }
+    return out.buffer;
+  }
+  beginSpeech() {
+    this.speech = true; this.above = 0; this.below = 0; this.speechFrames = 0;
+    if (this.isPlaying() || this.turnAbort) this.interrupt();
+    this.openAsr();
+    for (const p of this.preroll) this.sendAsr(p); this.preroll = [];
+    this.setMode("listening");
+  }
+  endSpeech(discard) {
+    this.speech = false; this.below = 0;
+    const frames = this.speechFrames; this.speechFrames = 0;
+    if (discard || frames < 5) { this.asrSendJson({ type: "stop" }); this.waitFinal = null; return; }
+    this.setMode("thinking");
+    const p = new Promise((res) => { this.waitFinal = res; setTimeout(() => res(""), 5000); });
+    this.asrSendJson({ type: "stop" });
+    p.then((text) => { this.waitFinal = null; text = (text || "").trim(); if (text.length < 2) { this.setMode("listening"); return; } this.o.onMessage && this.o.onMessage({ message: text, role: "user" }); this.turn({ text }); });
+  }
+  openAsr() {
+    if (this.asr && (this.asr.readyState === 0 || this.asr.readyState === 1)) return;
+    this.asrReady = false; this.asrBuf = [];
+    const ws = new WebSocket(`${VOICE_WS}?kind=asr&t=${this.token}`); ws.binaryType = "arraybuffer"; this.asr = ws;
+    ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.type === "ready") { this.asrReady = true; for (const b of this.asrBuf) ws.send(b); this.asrBuf = []; }
+      else if (m.type === "final") { if (this.waitFinal) this.waitFinal(m.text || ""); }
+      else if (m.type === "error") console.warn("asr", m.message); };
+    ws.onclose = () => { if (this.asr === ws) { this.asr = null; this.asrReady = false; } if (this.waitFinal) this.waitFinal(""); };
+  }
+  sendAsr(buf) { const ws = this.asr; if (!ws) return; if (ws.readyState === 1 && this.asrReady) ws.send(buf); else if (this.asrBuf.length < 300) this.asrBuf.push(buf); }
+  asrSendJson(o) { const ws = this.asr; if (!ws) return; const s = JSON.stringify(o); if (ws.readyState === 1 && this.asrReady) ws.send(s); else this.asrBuf.push(s); }
+  // ----- TTS -----
+  openTts() {
+    if (this.closed) return null;
+    if (this.tts && (this.tts.readyState === 0 || this.tts.readyState === 1)) return this.tts;
+    const ws = new WebSocket(`${VOICE_WS}?kind=tts&t=${this.token}`); this.tts = ws; this.ttsQueue = [];
+    ws.onopen = () => { for (const q of this.ttsQueue) ws.send(q); this.ttsQueue = []; };
+    ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.type === "audio_chunk" && this.activeReqs.has(m.requestId)) this.playChunk(m.audio, m.sampleRate || 24000);
+      else if (m.type === "audio_end" || m.type === "cancelled" || m.type === "error") { this.activeReqs.delete(m.requestId); if (m.type === "error") console.warn("tts", m.message || m.code); } };
+    ws.onclose = () => { if (this.tts === ws) this.tts = null; };
+    return ws;
+  }
+  say(text) {
+    const t = speakable(text); if (!t || this.closed) return;
+    const id = "r" + (++this.reqSeq); this.activeReqs.add(id);
+    const msg = JSON.stringify({ type: "synthesize", text: t, requestId: id });
+    const ws = this.openTts(); if (!ws) return;
+    if (ws.readyState === 1) ws.send(msg); else this.ttsQueue.push(msg);
+    this.setMode("speaking");
+  }
+  playChunk(b64, rate) {
+    const bin = atob(b64), n = bin.length >> 1, buf = this.ctx.createBuffer(1, n, rate), ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 32768) v -= 65536; ch[i] = v / 32768; }
+    const s = this.ctx.createBufferSource(); s.buffer = buf; s.connect(this.out);
+    const at = Math.max(this.ctx.currentTime + 0.03, this.playEnd); s.start(at); this.playEnd = at + buf.duration;
+    this.sources.add(s); this.setMode("speaking");
+    s.onended = () => { this.sources.delete(s); if (!this.isPlaying() && !this.turnAbort && this.activeReqs.size === 0) this.setMode("listening"); };
+  }
+  isPlaying() { return this.sources.size > 0 || this.playEnd > (this.ctx ? this.ctx.currentTime : 0); }
+  stopAudio() {
+    for (const s of this.sources) { try { s.stop(); } catch {} } this.sources.clear(); this.playEnd = 0;
+    for (const id of this.activeReqs) { try { this.tts && this.tts.readyState === 1 && this.tts.send(JSON.stringify({ type: "cancel", requestId: id })); } catch {} }
+    this.activeReqs.clear(); this.ttsQueue = []; this.sentBuf = "";
+  }
+  interrupt() { this.stopAudio(); if (this.turnAbort) { this.turnAbort.abort(); this.turnAbort = null; } }
+  // ----- brain -----
+  feedText(d, flush) {
+    this.sentBuf += d || "";
+    for (;;) {
+      const m = this.sentBuf.match(/^([\s\S]*?[.!?…:;](?=\s|$))\s*/);
+      if (!m || (m[1].length < 30 && !flush && this.sentBuf.length < 220)) break;
+      this.say(m[1]); this.sentBuf = this.sentBuf.slice(m[0].length);
+    }
+    if (flush && this.sentBuf.trim()) { this.say(this.sentBuf); this.sentBuf = ""; }
+    else if (this.sentBuf.length > 260) { this.say(this.sentBuf); this.sentBuf = ""; }
+  }
+  async turn(payload) {
+    if (this.closed) return;
+    if (this.turnAbort) this.interrupt();
+    const ac = new AbortController(); this.turnAbort = ac;
+    const context = this.ctxQueue.splice(0);
+    this.setMode("thinking");
+    try {
+      const r = await fetch(BRAIN, { method: "POST", signal: ac.signal, headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ learner_token: this.token, context, ...payload }) });
+      if (r.status === 401) { this.fail("session"); return; }
+      if (!r.ok || !r.body) throw new Error("brain " + r.status);
+      const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "", full = "";
+      for (;;) {
+        const { value, done } = await reader.read(); if (done) break;
+        buf += dec.decode(value, { stream: true }); let i;
+        while ((i = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, i); buf = buf.slice(i + 1); if (!line.trim()) continue;
+          let ev; try { ev = JSON.parse(line); } catch { continue; }
+          if (ev.t === "text") this.feedText(ev.d, false);
+          else if (ev.t === "flush") this.feedText("", true);
+          else if (ev.t === "tool") { try { const fn = this.o.clientTools && this.o.clientTools[ev.name]; fn && fn(ev.input || {}); } catch {} }
+          else if (ev.t === "end") full = ev.text || "";
+          else if (ev.t === "error") console.warn("brain", ev.d);
+        }
+      }
+      this.feedText("", true);
+      if (full) { this.o.onMessage && this.o.onMessage({ message: full, role: "agent" }); }
+    } catch (e) { if (e.name !== "AbortError") { this.o.onError && this.o.onError("Не удалось получить ответ"); } }
+    finally { if (this.turnAbort === ac) this.turnAbort = null; if (!this.isPlaying() && this.activeReqs.size === 0) this.setMode("listening"); }
+  }
+  setMode(m) { if (m === this.mode) return; this.mode = m; this.o.onModeChange && this.o.onModeChange({ mode: m }); }
+  fail(reason) { if (this.closed) return; this.close(); this.o.onDisconnect && this.o.onDisconnect({ reason }); }
+  close() {
+    this.closed = true; this.interrupt();
+    try { this.proc && (this.proc.onaudioprocess = null, this.proc.disconnect()); } catch {}
+    try { this.src && this.src.disconnect(); } catch {}
+    try { this.stream && this.stream.getTracks().forEach((t) => t.stop()); } catch {}
+    try { this.asr && this.asr.close(); } catch {} try { this.tts && this.tts.close(); } catch {}
+    try { this.out && this.out.disconnect(); } catch {}
+  }
+  // ----- public API (как у ElevenLabs) -----
+  sendUserMessage(text) { this.turn({ text: String(text) }); }
+  sendContextualUpdate(text) { this.ctxQueue.push(String(text)); }
+  async endSession() { if (this.closed) return; this.close(); this.o.onDisconnect && this.o.onDisconnect({ reason: "user" }); }
+  setMicMuted(m) { this.muted = !!m; }
+  setVolume({ volume }) { if (this.out) this.out.gain.value = volume; if (volume === 0) this.stopAudio(); }
+  getInputVolume() { return this.muted ? 0 : this.inVol; }
+  getOutputVolume() { if (!this.analyser) return 0; const a = new Uint8Array(this.analyser.fftSize); this.analyser.getByteTimeDomainData(a); let s = 0; for (const v of a) { const x = (v - 128) / 128; s += x * x; } return Math.min(1, Math.sqrt(s / a.length) * 4); }
+}
+const Conversation = {
+  async startSession(o) {
+    const s = new FsVoiceSession(o);
+    await s.init();
+    setTimeout(() => {
+      if (s.closed) return;
+      const resume = s.ctxQueue.some((c) => c.startsWith("Это продолжение занятия"));
+      const greeting = `Привет, ${s.name}! Я твой репетитор по математике. Сейчас посмотрю, на чём мы остановились, и начнём.`;
+      if (!resume) { s.say(greeting); o.onMessage && o.onMessage({ message: greeting, role: "agent" }); }
+      s.turn({ start: true, resume, greeting });
+    }, 60);
+    return s;
+  },
+};
+
+const stage = $("stage"), pill = $("pill");
+const log = $("log"), orb = $("orb"), stateEl = $("state"), startBtn = $("start"), muteBtn = $("mute"), pauseBtn = $("pause");
+const screens = []; let current = -1, conv = null, muted = false, raf = 0;
+let transcript = [], userStopped = false, retries = 0, startedAt = 0, breakTimer = 0, learnerToken = "", limitTimers = [];
+const say = (role, text) => { const d = document.createElement("div"); d.className = "msg " + role; d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight; if (role !== "sys") transcript.push((role === "user" ? kidName + ": " : "Репетитор: ") + text); };
+
+async function saveTranscript(viaPagehide) {
+  if (transcript.length < 2) return;
+  const text = transcript.join("\n"); transcript = [];
+  const minutes = startedAt ? Math.round((Date.now() - startedAt) / 60000) : 0;
+  try {
+    const h = await authHeaders();
+    const req = fetch(FN, { method: "POST", keepalive: !!viaPagehide, headers: h, body: JSON.stringify({ action: "finish", transcript: viaPagehide ? text.slice(-25000) : text, minutes, learner_token: learnerToken }) });
+    if (viaPagehide) return;
+    say("sys", "Готовлю итог занятия…");
+    const r = await req; const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) { say("sys", "Итог не получился"); return; }
+    if (j.skipped) return;
+    const list = (t, xs) => xs && xs.length ? `\n\n### ${t}\n` + xs.map(x => "- " + x).join("\n") : "";
+    showOnScreen({ title: "Итог: " + (j.topic || "занятие"), body_markdown: `${j.praise ? "**" + j.praise + "**\n\n" : ""}${j.summary || ""}${j.minutes ? `\n\n_Занимались ${j.minutes} мин._` : ""}${list("Решил сам", j.solved)}${list("Где были ошибки", j.mistakes)}${list("Повторить", j.to_review)}` });
+    if ((j.new_gaps || []).length || j.resolved_count) say("sys", `Память обновлена: ${j.resolved_count ? "закрыто пробелов — " + j.resolved_count : ""}${j.resolved_count && (j.new_gaps || []).length ? ", " : ""}${(j.new_gaps || []).length ? "новых — " + j.new_gaps.length : ""}`);
+    loadProgress();
+  } catch {}
+}
+addEventListener("pagehide", () => { if (conv) { userStopped = true; saveTranscript(true); } });
+
+const CHIPS = ["Повторим прошлую тему", "Помоги с домашкой", "Объясни линейную функцию", "Построй график y = x²", "Чем парабола отличается от кубической?", "Устрой мне квиз", "Проверь мою запись в тетради"];
+$("chips").innerHTML = CHIPS.map((c, i) => `<button class="chip" data-i="${i}">${c}</button>`).join("");
+$("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; if (b.dataset.i === "6") { openNotebook(); return; } if (b.dataset.i === "1") { ask("Помоги с домашкой. Сейчас сфотографирую задачу."); $("file").click(); } else ask(CHIPS[+b.dataset.i]); });
+
+// ---------- Доска ----------
+let libs = null;
+async function loadLibs() {
+  if (libs) return libs;
+  const [{ marked }, DOMPurify] = await Promise.all([
+    import("https://cdn.jsdelivr.net/npm/marked@15/+esm"),
+    import("https://cdn.jsdelivr.net/npm/dompurify@3/+esm").then(m => m.default),
+  ]);
+  return libs = { marked, DOMPurify };
+}
+let mermaidLib = null;
+async function loadMermaid() {
+  if (mermaidLib) return mermaidLib;
+  mermaidLib = (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
+  mermaidLib.initialize({ startOnLoad: false, theme: "dark", securityLevel: "strict", htmlLabels: false, flowchart: { htmlLabels: false }, themeVariables: { fontFamily: "Inter, system-ui, sans-serif", primaryColor: "#faf9f5", primaryBorderColor: "#d97757", lineColor: "#b0aea5" } });
+  return mermaidLib;
+}
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// Безопасный разбор выражений: x, числа, + - * / ^, скобки, abs(), sqrt(), неявное умножение (2x, 3(x+1)).
+function compile(src) {
+  const s = String(src).replace(/\s+/g, "").replace(/[−–]/g, "-").replace(/·|×/g, "*").replace(/²/g, "^2").replace(/³/g, "^3").replace(/,/g, ".").replace(/^y=/i, "");
+  let i = 0;
+  const peek = () => s[i];
+  const num = () => { const m = s.slice(i).match(/^\d+(\.\d+)?/); if (!m) throw 0; i += m[0].length; const v = +m[0]; return () => v; };
+  function primary() {
+    const c = peek();
+    if (c === "(") { i++; const e = expr(); if (s[i++] !== ")") throw 0; return e; }
+    if (c === "x" || c === "X") { i++; return x => x; }
+    if (/\d|\./.test(c || "")) return num();
+    for (const [name, fn] of [["abs", Math.abs], ["sqrt", Math.sqrt]]) if (s.startsWith(name + "(", i)) { i += name.length + 1; const e = expr(); if (s[i++] !== ")") throw 0; return x => fn(e(x)); }
+    throw 0;
+  }
+  function power() { const b = primary(); if (peek() === "^") { i++; const e = unary(); return x => Math.pow(b(x), e(x)); } return b; }
+  function unary() { if (peek() === "-") { i++; const e = unary(); return x => -e(x); } if (peek() === "+") { i++; return unary(); } return power(); }
+  function term() {
+    let l = unary();
+    for (;;) {
+      const c = peek();
+      if (c === "*" || c === "/") { i++; const r = unary(), a = l; l = c === "*" ? x => a(x) * r(x) : x => a(x) / r(x); }
+      else if (c && /[x(X\da]|s/.test(c) && !/[+\-)]/.test(c)) { const r = unary(), a = l; l = x => a(x) * r(x); }
+      else return l;
+    }
+  }
+  function expr() { let l = term(); for (;;) { const c = peek(); if (c === "+" || c === "-") { i++; const r = term(), a = l; l = c === "+" ? x => a(x) + r(x) : x => a(x) - r(x); } else return l; } }
+  const f = expr(); if (i !== s.length) throw 0; return f;
+}
+const COLORS = ["#ffe066", "#9fd6ff", "#ff9fb5", "#b8ec9c"];
+function plotSvg(spec) {
+  const fns = (spec.functions || []).slice(0, 4).map((f, k) => { const o = typeof f === "string" ? { expr: f } : f; try { return { fn: compile(o.expr), label: o.label || "y = " + String(o.expr).replace(/\^2/g, "²").replace(/\^3/g, "³").replace(/\*/g, ""), color: COLORS[k] }; } catch { return { bad: o.expr }; } });
+  const pts = (spec.points || []).slice(0, 12).filter(p => isFinite(+p.x) && isFinite(+p.y));
+  let xmin = isFinite(+spec.xmin) ? +spec.xmin : -6, xmax = isFinite(+spec.xmax) ? +spec.xmax : 6;
+  if (xmax - xmin < 0.5 || xmax - xmin > 200) { xmin = -6; xmax = 6; }
+  let ymin = +spec.ymin, ymax = +spec.ymax;
+  if (!isFinite(ymin) || !isFinite(ymax) || ymax - ymin < 0.5 || ymax - ymin > 400) {
+    let lo = Infinity, hi = -Infinity;
+    for (const f of fns) if (f.fn) for (let k = 0; k <= 200; k++) { const y = f.fn(xmin + (xmax - xmin) * k / 200); if (isFinite(y)) { lo = Math.min(lo, y); hi = Math.max(hi, y); } }
+    for (const p of pts) { lo = Math.min(lo, +p.y); hi = Math.max(hi, +p.y); }
+    if (!isFinite(lo)) { lo = -6; hi = 6; }
+    lo = Math.max(lo, -50); hi = Math.min(hi, 50); const pad = Math.max(1, (hi - lo) * 0.1); ymin = Math.floor(Math.min(lo, 0) - pad); ymax = Math.ceil(Math.max(hi, 0) + pad);
+  }
+  const W = 640, H = 480, m = 34;
+  const sx = x => m + (x - xmin) / (xmax - xmin) * (W - 2 * m), sy = y => H - m - (y - ymin) / (ymax - ymin) * (H - 2 * m);
+  const step = r => { const raw = r / 10, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 5, 10].map(k => k * p).find(k => k >= raw); };
+  const gx = step(xmax - xmin), gy = step(ymax - ymin);
+  let g = "";
+  for (let x = Math.ceil(xmin / gx) * gx; x <= xmax + 1e-9; x += gx) { const X = sx(x).toFixed(1); g += `<line x1="${X}" y1="${m}" x2="${X}" y2="${H - m}" stroke="var(--line)"/>`; if (Math.abs(x) > 1e-9) g += `<text x="${X}" y="${Math.min(H - m + 16, Math.max(m + 12, sy(0) + 16))}" text-anchor="middle">${+x.toFixed(4)}</text>`; }
+  for (let y = Math.ceil(ymin / gy) * gy; y <= ymax + 1e-9; y += gy) { const Y = sy(y).toFixed(1); g += `<line x1="${m}" y1="${Y}" x2="${W - m}" y2="${Y}" stroke="var(--line)"/>`; if (Math.abs(y) > 1e-9) g += `<text x="${Math.min(W - m - 4, Math.max(m + 4, sx(0) - 6))}" y="${(+Y + 4).toFixed(1)}" text-anchor="end">${+y.toFixed(4)}</text>`; }
+  const ax = (xmin <= 0 && xmax >= 0) ? `<line x1="${sx(0)}" y1="${m - 6}" x2="${sx(0)}" y2="${H - m}" stroke="var(--ink)" stroke-width="2.2" filter="url(#chalk)"/><text x="${sx(0) + 8}" y="${m + 4}" font-style="italic">y</text>` : "";
+  const ay = (ymin <= 0 && ymax >= 0) ? `<line x1="${m}" y1="${sy(0)}" x2="${W - m + 6}" y2="${sy(0)}" stroke="var(--ink)" stroke-width="2.2" filter="url(#chalk)"/><text x="${W - m + 2}" y="${sy(0) - 8}" font-style="italic">x</text><text x="${sx(0) - 6}" y="${sy(0) + 16}" text-anchor="end">0</text>` : "";
+  let curves = "";
+  for (const f of fns) {
+    if (!f.fn) continue;
+    let d = "", pen = false;
+    for (let k = 0; k <= 600; k++) {
+      const x = xmin + (xmax - xmin) * k / 600, y = f.fn(x);
+      if (!isFinite(y) || y < ymin - (ymax - ymin) || y > ymax + (ymax - ymin)) { pen = false; continue; }
+      d += (pen ? "L" : "M") + sx(x).toFixed(1) + " " + sy(y).toFixed(1); pen = true;
+    }
+    curves += `<path d="${d}" fill="none" stroke="${f.color}" stroke-width="3.6" opacity=".95" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  const dots = pts.map(p => `<circle cx="${sx(+p.x)}" cy="${sy(+p.y)}" r="6" fill="#fffbe8"/>${p.label ? `<text x="${sx(+p.x) + 9}" y="${sy(+p.y) - 9}" font-weight="600">${esc(p.label)}</text>` : ""}`).join("");
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="График" font-family="Nunito, system-ui, sans-serif" font-size="15" font-weight="700" fill="var(--mute)"><defs><filter id="chalk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter><clipPath id="cp"><rect x="${m}" y="${m}" width="${W - 2 * m}" height="${H - 2 * m}"/></clipPath></defs>${g}${ax}${ay}<g clip-path="url(#cp)" filter="url(#chalk)">${curves}</g><g fill="var(--ink)">${dots}</g></svg>`;
+  const legend = fns.map(f => f.fn ? `<span><i style="background:${f.color}"></i>${esc(f.label)}</span>` : `<span>Не понял формулу: ${esc(f.bad)}</span>`).join("");
+  return `<div class="plot">${svg}${legend ? `<div class="legend">${legend}</div>` : ""}</div>`;
+}
+
+async function render(i) {
+  current = i; const s = screens[i]; const box = $("bcontent");
+  $("btitle").textContent = s.title || "Доска";
+  $("stamp").textContent = `Доска ${i + 1} из ${screens.length} · ${s.time}`;
+  $("copy").disabled = false;
+  box.className = "body"; box.textContent = "";
+  if (s.img) { const im = document.createElement("img"); im.className = "sheetimg"; im.alt = "Лист из тетради"; im.src = s.img; box.append(im); }
+  if (s.plot) { try { const spec = typeof s.plot === "string" ? JSON.parse(s.plot) : s.plot; const d = document.createElement("div"); d.innerHTML = plotSvg(spec); box.append(d); } catch { const d = document.createElement("p"); d.textContent = "График не получилось построить"; box.append(d); } }
+  try {
+    const { marked, DOMPurify } = await loadLibs();
+    const text = document.createElement("div");
+    text.innerHTML = DOMPurify.sanitize(marked.parse(s.body || ""));
+    box.append(text);
+    if (s.mermaid && s.mermaid.trim()) {
+      const d = document.createElement("div"); d.className = "diag"; box.append(d);
+      try { const mm = await loadMermaid(); const { svg } = await mm.render("m" + Date.now(), s.mermaid); d.innerHTML = DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true, svgFilters: true, html: true } }); } catch { d.textContent = s.mermaid; }
+    }
+  } catch { const t = document.createElement("div"); t.textContent = s.body || ""; box.append(t); }
+  const h = $("hist"); h.hidden = screens.length < 2;
+  h.innerHTML = screens.map((x, k) => `<button data-k="${k}" aria-current="${k === i}">${k + 1}. ${esc(x.title || "")}</button>`).join("");
+  if (matchMedia("(max-width: 1000px)").matches) $("bcontent").closest(".board").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("hist").addEventListener("click", e => { const b = e.target.closest("button"); if (b) render(+b.dataset.k); });
+$("copy").textContent = "Копировать";
+$("copy").addEventListener("click", async () => { const s = screens[current]; if (!s) return; try { await navigator.clipboard.writeText(`${s.title}\n\n${s.body}`); $("copy").textContent = "Скопировано"; setTimeout(() => $("copy").textContent = "Копировать", 1500); } catch {} });
+
+let lastBoardAt = 0, lastNudgeAt = 0;
+const MATHY = /\d\s*[+\-−×·*/=^²³]|[xyх]\s*[=²³^]|[=<>]\s*-?\d|график|функци|уравнени|координат|парабол|прям(ая|ую|ой)|точк[аиу]|таблиц|задач|пример|подставь|реши|вычисли|построй/i;
+function maybeNudgeBoard(text) {
+  if (!conv || paused) return;
+  const now = Date.now();
+  if (!MATHY.test(text || "") || now - lastBoardAt < 25000 || now - lastNudgeAt < 40000) return;
+  lastNudgeAt = now;
+  try { conv.sendContextualUpdate("Напоминание: ты сейчас говоришь о математике, а на доске этого нет. ученик на слух формулы не удержит. Прямо сейчас вызови show_on_screen: условие, формулы, шаги, таблицу значений, а для графиков — plot. Если просишь его что-то решить или построить — вызови open_notebook. Не говори об этом напоминании вслух."); } catch {}
+}
+function showOnScreen(p) {
+  const time = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  screens.push({ title: String(p?.title ?? ""), body: String(p?.body_markdown ?? ""), mermaid: String(p?.mermaid ?? ""), plot: p?.plot ? String(p.plot) : "", img: p?.img || "", time });
+  render(screens.length - 1);
+  lastBoardAt = Date.now();
+  return "Показано на доске";
+}
+window.__show = showOnScreen;
+
+// ---------- Голос ----------
+function animate() {
+  if (!conv) return;
+  if (paused) { raf = requestAnimationFrame(animate); return; }
+  const mode = conv._mode || "listening";
+  const vol = mode === "speaking" ? conv.getOutputVolume() : conv.getInputVolume();
+  const sc = (1 + Math.min(vol, 1) * 0.5).toFixed(3); orb.style.setProperty("--s", sc); stage.style.setProperty("--s", sc);
+  raf = requestAnimationFrame(animate);
+}
+async function start(resume) {
+  primeAudio(); startBtn.disabled = true; userStopped = false; stateEl.textContent = resume ? "Связь прервалась — переподключаюсь…" : "Подключаюсь…";
+  const tail = resume ? log.dataset.tail || "" : "";
+  try {
+    let sess;
+    try { sess = await call({}); }
+    catch (err) { if (String(err.message).includes("минут")) { stateEl.textContent = "На сегодня занятия закончились"; say("sys", err.message); startBtn.disabled = false; return; } throw err; }
+    learnerToken = sess.learner_token; if (sess.child_name) setName(sess.child_name);
+    limitTimers.forEach(clearTimeout); limitTimers = [];
+    const msLeft = new Date(sess.expires_at).getTime() - Date.now();
+    if (msLeft > 6 * 60000) limitTimers.push(setTimeout(() => { say("sys", "До конца времени на сегодня 5 минут"); try { conv && conv.sendContextualUpdate("На сегодня у ученика осталось 5 минут. Помоги закончить текущую задачу, коротко подведи итог и вызови save_session."); } catch {} }, msLeft - 5 * 60000));
+    limitTimers.push(setTimeout(() => { if (conv) { say("sys", "Время на сегодня закончилось. Возвращайся завтра!"); userStopped = true; stop(false); } }, Math.max(0, msLeft)));
+    await navigator.mediaDevices.getUserMedia({ audio: true });
+    conv = await Conversation.startSession({
+      dynamicVariables: { child_name: kidName, learner_token: learnerToken },
+      clientTools: { show_on_screen: showOnScreen, open_notebook: (p) => openNotebook(p && (p.axes === true || p.axes === "true")) },
+      onConnect: () => { $("conn").textContent = "на занятии"; pill.classList.add("on"); say("sys", resume ? "Снова на связи" : "Занятие началось"); },
+      onDisconnect: (d) => { const byAgent = d && d.reason === "agent"; if (!userStopped && retries < 3 && !byAgent) { retries++; say("sys", "Связь прервалась, переподключаюсь…"); log.dataset.tail = transcript.slice(-12).join("\n"); stop(true, true).then(() => start(true)); } else stop(true); },
+      onError: m => say("sys", "Ошибка: " + m),
+      onMessage: ({ message, role, source }) => { const who = (role || source) === "user" ? "user" : "agent"; say(who, message); if (who === "agent") maybeNudgeBoard(message); },
+      onModeChange: ({ mode }) => { conv && (conv._mode = mode); orb.classList.toggle("user", mode !== "speaking"); if (!paused) stateEl.textContent = mode === "speaking" ? "Репетитор говорит" : mode === "thinking" ? "Думаю…" : (muted ? "Микрофон выключен" : "Слушаю тебя"); }
+    });
+    if (resume && tail) { try { conv.sendContextualUpdate("Это продолжение занятия после обрыва связи. Не здоровайся заново, продолжи с того же места. Последние реплики:\n" + tail); } catch {} }
+    else { lastBoardAt = Date.now(); try { conv.sendContextualUpdate("Правило этого планшета: всё, что ты объясняешь или задаёшь, сразу выводи на доску через show_on_screen — до того, как начнёшь говорить. Каждую новую задачу, формулу, правило, таблицу значений и график — на доску. Когда просишь ученика что-то решить, записать или построить — открывай ему тетрадь через open_notebook (axes \"true\" для графиков)."); } catch {} retries = 0; startedAt = Date.now(); clearTimeout(breakTimer); breakTimer = setTimeout(() => { try { conv && conv.sendContextualUpdate("Прошло 30 минут занятия. Когда закончите текущую задачу, предложи ученику короткий перерыв."); } catch {} }, 30 * 60000); }
+    if (!paused) { orb.classList.remove("off"); stage.classList.remove("off"); }
+    startBtn.textContent = "Закончить"; startBtn.classList.add("stop");
+    muteBtn.disabled = false; pauseBtn.disabled = false; startBtn.disabled = false; animate();
+    if (paused) applyPause();
+    if (pendingPhoto && !resume) { const p = pendingPhoto; pendingPhoto = null; sendPhoto(p); }
+    if (pendingSheet && !resume) { const p = pendingSheet; pendingSheet = null; sendSheet(p); }
+  } catch (e) {
+    startBtn.disabled = false; conv = null;
+    stateEl.textContent = e && e.name === "NotAllowedError" ? "Разреши доступ к микрофону" : "Не удалось подключиться";
+    say("sys", String(e && e.message || e));
+  }
+}
+async function stop(fromServer, silent) {
+  cancelAnimationFrame(raf);
+  if (!silent) { limitTimers.forEach(clearTimeout); limitTimers = []; }
+  if (!silent) { clearTimeout(breakTimer); saveTranscript(); }
+  const c = conv; conv = null;
+  if (c && !fromServer) { try { await c.endSession(); } catch {} }
+  orb.classList.add("off"); stage.classList.add("off"); orb.style.setProperty("--s", 1); stage.style.setProperty("--s", 1); pill.classList.remove("on");
+  startBtn.textContent = "Начать занятие"; startBtn.classList.remove("stop"); startBtn.disabled = false;
+  muteBtn.disabled = true; $("conn").textContent = "не подключено"; stateEl.textContent = "Занятие закончено";
+  if (!silent) { clearPause(); pauseBtn.disabled = true; }
+}
+startBtn.addEventListener("click", () => { if (conv) { userStopped = true; stop(false); } else { retries = 0; start(); } });
+muteBtn.addEventListener("click", () => { if (!conv) return; muted = !muted; if (!paused) { conv.setMicMuted(muted); stateEl.textContent = muted ? "Микрофон выключен" : "Слушаю тебя"; } muteBtn.setAttribute("aria-pressed", muted); });
+
+// ---------- Пауза ----------
+let paused = false, pauseAt = 0, pauseTimer = 0;
+function applyPause() { try { conv.setMicMuted(true); conv.setVolume({ volume: 0 }); } catch {} orb.classList.add("off"); stage.classList.add("off"); }
+function pauseSession() {
+  if (!conv || paused) return;
+  paused = true; pauseAt = Date.now(); applyPause();
+  try { conv.sendContextualUpdate(kidName + " поставил(а) паузу. Молчи и жди, пока он не вернётся. Не завершай занятие."); } catch {}
+  pauseBtn.textContent = "Продолжить"; pauseBtn.setAttribute("aria-pressed", "true"); say("sys", "Пауза");
+  const tick = () => { const s = Math.round((Date.now() - pauseAt) / 1000); stateEl.textContent = `Пауза · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  tick(); pauseTimer = setInterval(tick, 1000);
+}
+function clearPause() { paused = false; clearInterval(pauseTimer); pauseBtn.textContent = "Пауза"; pauseBtn.setAttribute("aria-pressed", "false"); }
+function resumeSession(quiet) {
+  if (!paused) return;
+  clearPause(); if (!conv) return;
+  orb.classList.remove("off"); stage.classList.remove("off");
+  try { conv.setVolume({ volume: 1 }); conv.setMicMuted(muted); } catch {}
+  try { conv.sendContextualUpdate(kidName + " вернулся(лась) после паузы." + (quiet ? "" : " Одной фразой напомни, на чём остановились, и продолжай.")); if (!quiet) conv.sendUserMessage("Я вернулся, продолжаем."); } catch {}
+  say("sys", "Продолжаем"); stateEl.textContent = muted ? "Микрофон выключен" : "Слушаю тебя";
+}
+pauseBtn.addEventListener("click", () => paused ? resumeSession() : pauseSession());
+
+// ---------- Фото задачи ----------
+let pendingPhoto = null;
+async function imageToJpeg(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("Не получилось открыть фото")); i.src = url; });
+    const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.85).split(",")[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+function sendPhoto(p) {
+  try {
+    conv.sendContextualUpdate(`${kidName} сфотографировал(а) задание. Распознанный текст:\n<<<\n${p.text}\n>>>`);
+    conv.sendUserMessage("Я сфотографировал задачу. Давай разберём.");
+    say("user", "📷 Фото задачи");
+  } catch {}
+}
+$("photo").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", async () => {
+  const f = $("file").files[0]; $("file").value = ""; if (!f) return;
+  const btn = $("photo"); btn.disabled = true; const label = btn.lastChild.textContent; btn.lastChild.textContent = "Читаю фото…";
+  try {
+    const j = await call({ action: "photo", data_base64: await imageToJpeg(f) });
+    showOnScreen({ title: "Задача с фото", body_markdown: j.text });
+    if (conv) sendPhoto(j); else { pendingPhoto = j; say("sys", "Фото прочитано. Начинаю занятие…"); start(); }
+  } catch (e) { say("sys", "Фото не получилось прочитать: " + (e.message || e)); }
+  finally { btn.disabled = false; btn.lastChild.textContent = label; }
+});
+
+// ---------- Тетрадь ----------
+const nb = $("nb"), bg = $("nbbg"), ink = $("nbink"), sheetEl = $("nbsheet");
+const CELL = 30;
+let strokes = [], cur = null, tool = { kind: "pen", color: "#1d3d8f" }, axes = false, penSeen = false, dpr = 1, W = 0, H = 0;
+function sizeCanvases() {
+  const r = sheetEl.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height;
+  for (const c of [bg, ink]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  drawBg(); redraw();
+}
+function drawBg() {
+  const g = bg.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = "#fdfcf7"; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "rgba(70,120,200,.28)"; g.lineWidth = 1;
+  const ox = axes ? Math.round(W / 2 / CELL) * CELL : 0, oy = axes ? Math.round(H / 2 / CELL) * CELL : 0;
+  for (let x = ox % CELL; x <= W; x += CELL) { g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, H); g.stroke(); }
+  for (let y = oy % CELL; y <= H; y += CELL) { g.beginPath(); g.moveTo(0, y + .5); g.lineTo(W, y + .5); g.stroke(); }
+  if (!axes) { g.strokeStyle = "rgba(220,60,60,.45)"; g.beginPath(); g.moveTo(W - 3 * CELL + .5, 0); g.lineTo(W - 3 * CELL + .5, H); g.stroke(); return; }
+  g.strokeStyle = "#222"; g.lineWidth = 2; g.fillStyle = "#222";
+  g.beginPath(); g.moveTo(0, oy); g.lineTo(W, oy); g.moveTo(ox, 0); g.lineTo(ox, H); g.stroke();
+  g.beginPath(); g.moveTo(W, oy); g.lineTo(W - 12, oy - 6); g.lineTo(W - 12, oy + 6); g.fill();
+  g.beginPath(); g.moveTo(ox, 0); g.lineTo(ox - 6, 12); g.lineTo(ox + 6, 12); g.fill();
+  g.font = "600 13px Nunito, system-ui, sans-serif"; g.textAlign = "center";
+  for (let x = ox + CELL, n = 1; x < W - 10; x += CELL, n++) g.fillText(n, x, oy + 17);
+  for (let x = ox - CELL, n = -1; x > 6; x -= CELL, n--) g.fillText(n, x, oy + 17);
+  g.textAlign = "right";
+  for (let y = oy - CELL, n = 1; y > 10; y -= CELL, n++) g.fillText(n, ox - 6, y + 4);
+  for (let y = oy + CELL, n = -1; y < H - 4; y += CELL, n--) g.fillText(n, ox - 6, y + 4);
+  g.font = "italic 700 16px Nunito, system-ui, sans-serif"; g.fillText("x", W - 8, oy - 10); g.textAlign = "left"; g.fillText("y", ox + 8, 16); g.fillText("0", ox + 4, oy + 17);
+}
+function drawStroke(g, s) {
+  g.save(); g.globalCompositeOperation = s.kind === "eraser" ? "destination-out" : "source-over";
+  g.strokeStyle = s.color || "#000"; g.lineCap = "round"; g.lineJoin = "round";
+  const pts = s.pts;
+  if (pts.length === 1) { g.fillStyle = s.color || "#000"; g.beginPath(); g.arc(pts[0][0], pts[0][1], s.w(pts[0][2]) / 2, 0, 7); g.fill(); }
+  for (let i = 1; i < pts.length; i++) { g.lineWidth = s.w(pts[i][2]); g.beginPath(); g.moveTo(pts[i - 1][0], pts[i - 1][1]); g.lineTo(pts[i][0], pts[i][1]); g.stroke(); }
+  g.restore();
+}
+const widthFn = kind => kind === "eraser" ? () => 26 : p => 1.8 + 2.6 * (p || 0.5);
+function redraw() { const g = ink.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); for (const s of strokes) drawStroke(g, s); }
+const pos = e => { const r = ink.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.pressure || 0.5]; };
+// Ввод: на планшете — Touch Events (на iPad Apple Pencil через Pointer Events обрывается системными жестами),
+// мышь — Pointer Events. Ладонь игнорируется, если хоть раз писали стилусом.
+const HAS_TOUCH = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+const active = new Map();
+function begin(id, x, y, pr) {
+  const s = { kind: tool.kind, color: tool.color, w: widthFn(tool.kind), pts: [[x, y, pr]], id };
+  active.set(id, s); strokes.push(s); redraw();
+}
+function extend(id, x, y, pr) {
+  const s = active.get(id); if (!s) return;
+  const last = s.pts[s.pts.length - 1]; if (Math.abs(last[0] - x) + Math.abs(last[1] - y) < 0.4) return;
+  const p = [x, y, pr]; s.pts.push(p);
+  const g = ink.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); drawStroke(g, { ...s, pts: [last, p] });
+}
+const finish = id => active.delete(id);
+const tpos = t => { const r = ink.getBoundingClientRect(); return [t.clientX - r.left, t.clientY - r.top]; };
+const isPen = t => t.touchType === "stylus";
+const diag = s => { const d = document.getElementById("nbdiag"); if (d) d.textContent = "версия 3 · " + s; };
+addEventListener("pointerdown", e => { if (!nb.hidden) diag("pointer: " + e.pointerType); }, true);
+const tPress = t => isPen(t) ? (t.force > 0 ? Math.min(1, t.force) : 0.5) : 0.5;
+ink.addEventListener("touchstart", e => {
+  e.preventDefault();
+  { const t = e.changedTouches[0]; diag("touch: " + (t.touchType || "?") + (isPen(t) ? " (Apple Pencil)" : "")); }
+  for (const t of e.changedTouches) {
+    if (isPen(t)) { if (!penSeen) { penSeen = true; for (const [id, s] of active) if (!s.pen) { strokes.splice(strokes.indexOf(s), 1); active.delete(id); } redraw(); } }
+    else if (penSeen) continue;
+    const [x, y] = tpos(t); begin("t" + t.identifier, x, y, tPress(t)); active.get("t" + t.identifier).pen = isPen(t);
+  }
+}, { passive: false });
+ink.addEventListener("touchmove", e => {
+  e.preventDefault();
+  for (const t of e.changedTouches) { const [x, y] = tpos(t); extend("t" + t.identifier, x, y, tPress(t)); }
+}, { passive: false });
+const tEnd = e => { e.preventDefault(); for (const t of e.changedTouches) finish("t" + t.identifier); };
+ink.addEventListener("touchend", tEnd, { passive: false }); ink.addEventListener("touchcancel", tEnd, { passive: false });
+const pPos = e => { const r = ink.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.pressure || 0.5]; };
+ink.addEventListener("pointerdown", e => {
+  if (HAS_TOUCH && e.pointerType !== "mouse") return;
+  e.preventDefault(); try { ink.setPointerCapture(e.pointerId); } catch {}
+  const [x, y, pr] = pPos(e); begin("p" + e.pointerId, x, y, pr);
+});
+ink.addEventListener("pointermove", e => {
+  if (!active.has("p" + e.pointerId)) return; e.preventDefault();
+  for (const ev of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])) { const [x, y, pr] = pPos(ev); extend("p" + e.pointerId, x, y, pr); }
+});
+const pEnd = e => finish("p" + e.pointerId);
+ink.addEventListener("pointerup", pEnd); ink.addEventListener("pointercancel", pEnd);
+nb.addEventListener("touchmove", e => { if (e.target === ink || !e.target.closest("button")) e.preventDefault(); }, { passive: false });
+nb.addEventListener("gesturestart", e => e.preventDefault());
+document.querySelectorAll(".nb-b").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".nb-b").forEach(x => x.classList.remove("on")); b.classList.add("on");
+  tool = { kind: b.dataset.tool, color: b.dataset.color };
+}));
+$("nbundo").addEventListener("click", () => { active.clear(); strokes.pop(); redraw(); });
+$("nbclear").addEventListener("click", () => { if (!strokes.length) return; const b = $("nbclear"); if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "Точно?"; setTimeout(() => { b.dataset.c = ""; b.textContent = "Очистить"; }, 2500); return; } b.dataset.c = ""; b.textContent = "Очистить"; strokes = []; redraw(); });
+$("nbgrid").addEventListener("click", () => { axes = !axes; $("nbgrid").textContent = axes ? "Оси: вкл" : "Оси: выкл"; drawBg(); });
+function openNotebook(withAxes) { lastBoardAt = Date.now(); nb.hidden = false; if (withAxes !== undefined) { axes = withAxes; $("nbgrid").textContent = axes ? "Оси: вкл" : "Оси: выкл"; } requestAnimationFrame(sizeCanvases); return "Тетрадь открыта"; }
+$("nbopen").addEventListener("click", () => openNotebook());
+$("nbclose").addEventListener("click", () => { nb.hidden = true; });
+addEventListener("resize", () => { if (!nb.hidden) sizeCanvases(); });
+function exportSheet() {
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (const s of strokes) if (s.kind === "pen") for (const [x, y] of s.pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  if (x1 <= x0) return null;
+  if (axes) { x0 = 0; y0 = 0; x1 = W; y1 = H; } else { const pad = 40; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W, x1 + pad); y1 = Math.min(H, y1 + pad); }
+  const k = Math.min(dpr, 1800 / Math.max(x1 - x0, y1 - y0));
+  const c = document.createElement("canvas"); c.width = Math.round((x1 - x0) * k); c.height = Math.round((y1 - y0) * k);
+  const g = c.getContext("2d");
+  g.drawImage(bg, x0 * dpr, y0 * dpr, (x1 - x0) * dpr, (y1 - y0) * dpr, 0, 0, c.width, c.height);
+  g.drawImage(ink, x0 * dpr, y0 * dpr, (x1 - x0) * dpr, (y1 - y0) * dpr, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.88);
+}
+let pendingSheet = null;
+function sendSheet(p) {
+  try {
+    conv.sendContextualUpdate(`${kidName} прислал(а) лист из своей тетради (писал на планшете). Распознанная запись${p.axes ? " (на координатной плоскости, клетка = 1)" : ""}:\n<<<\n${p.text}\n>>>\nСначала одной фразой повтори, что увидел, и уточни, правильно ли прочитал. Потом проверяй по своим правилам: не называй ошибку сразу, а попроси проверить конкретный шаг.`);
+    conv.sendUserMessage("Посмотри, что я написал в тетради.");
+    say("user", "✏️ Лист из тетради");
+  } catch {}
+}
+$("nbsend").addEventListener("click", async () => {
+  const url = exportSheet(); const b = $("nbsend");
+  if (!url) { b.textContent = "Лист пустой"; setTimeout(() => b.textContent = "Проверь", 1500); return; }
+  b.disabled = true; b.textContent = "Читаю…";
+  try {
+    const j = await call({ action: "sheet", data_base64: url.split(",")[1], grid: axes ? "axes" : "cells" });
+    nb.hidden = true;
+    showOnScreen({ title: "Мой лист из тетради", body_markdown: "### Репетитор прочитал так\n" + j.text, img: url });
+    const p = { ...j, axes };
+    if (conv) sendSheet(p); else { pendingSheet = p; say("sys", "Лист прочитан. Начинаю занятие…"); start(); }
+  } catch (e) { say("sys", "Лист не получилось прочитать: " + (e.message || e)); }
+  finally { b.disabled = false; b.textContent = "Проверь"; }
+});
+
+// ---------- Прогресс ----------
+const ST = { not_started: "не начинали", gap: "повторить", learning: "учим", mastered: "освоено" };
+async function loadProgress() {
+  try {
+    const j = await call({ action: "history" });
+    $("gaps").innerHTML = (j.gaps || []).length ? j.gaps.map(g => `<li><span style="white-space:normal">${esc(g.description)}</span></li>`).join("") : "<li><span>Пробелов нет — отлично!</span></li>";
+    $("hist2").innerHTML = (j.sessions || []).length ? j.sessions.map(s => `<li style="flex-direction:column;align-items:flex-start;gap:2px"><b style="font-weight:800">${new Date(s.created_at).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}${s.minutes ? " · " + s.minutes + " мин" : ""}</b><span style="white-space:normal">${esc(s.topic || "")}</span></li>`).join("") : "<li><span>Пока нет занятий</span></li>";
+    if (j.name) setName(j.name);
+    const started = (j.progress || []).filter(p => p.status !== "not_started");
+    $("prog").innerHTML = `<li><span>Начато тем: ${started.length} из ${(j.progress || []).length}${typeof j.minutes_left_today === "number" ? ` · сегодня осталось ${j.minutes_left_today} мин` : ""}</span></li>` + started.map(p => `<li><span>${esc(p.title)}</span><span class="prog-st ${p.status}">${ST[p.status] || p.status}</span></li>`).join("");
+  } catch {}
+}
+sb.auth.getSession().then(({ data }) => { if (data.session) loadProgress(); });
+
+async function ask(text) {
+  if (!text.trim()) return;
+  if (paused) resumeSession(true);
+  if (!conv) { await start(); if (!conv) return; }
+  conv.sendUserMessage(text); say("user", text);
+}
+$("ask").addEventListener("submit", e => { e.preventDefault(); const q = $("q"); ask(q.value); q.value = ""; });
+}
+</script>
+
+</body>
+</html>
